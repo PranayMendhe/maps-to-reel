@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Maps to Reel</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark">▶</span>
+        <span class="brand-name">Maps to Reel</span>
+      </div>
+      <div class="steps-nav" id="steps-nav">
+        <div class="step-pill" data-step="1">1. Place</div>
+        <div class="step-pill" data-step="2">2. Photos</div>
+        <div class="step-pill" data-step="3">3. Customize</div>
+        <div class="step-pill" data-step="4">4. Render</div>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- Step 1: URL / fetch -->
+      <section class="panel" id="step-1" data-step-panel="1">
+        <h2>Paste a Google Maps place link</h2>
+        <p class="hint">Full place URLs, maps.app.goo.gl short links, or ?cid= links all work.</p>
+        <div class="url-row">
+          <input id="maps-url" type="text" placeholder="https://www.google.com/maps/place/..." autocomplete="off" />
+          <button id="fetch-btn" class="btn btn-primary">Fetch Place</button>
+        </div>
+        <div class="or-divider"><span>or</span></div>
+        <button id="manual-btn" class="btn btn-secondary">Skip to Manual Upload</button>
+        <div id="fetch-status" class="status-line"></div>
+      </section>
+
+      <!-- Step 2: Photo gallery -->
+      <section class="panel" id="step-2" data-step-panel="2" hidden>
+        <div class="place-summary" id="place-summary"></div>
+        <h2>Select &amp; order photos</h2>
+        <p class="hint">Check photos to include, drag to reorder, or use the arrows. Add more below.</p>
+        <div class="gallery" id="gallery"></div>
+        <div class="add-photos-row">
+          <label class="btn btn-secondary file-btn">
+            + Add local photos
+            <input id="add-photos-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden />
+          </label>
+          <span id="gallery-status" class="status-line"></span>
+        </div>
+        <div class="panel-nav">
+          <button class="btn btn-secondary" data-nav="1">Back</button>
+          <button class="btn btn-primary" id="to-step-3">Next: Customize</button>
+        </div>
+      </section>
+
+      <!-- Step 3: Customization -->
+      <section class="panel" id="step-3" data-step-panel="3" hidden>
+        <h2>Customize your video</h2>
+
+        <div class="field-group">
+          <label class="field-label">Format</label>
+          <div class="toggle-row" id="format-toggle">
+            <button class="toggle-btn active" data-format="vertical">9:16 Vertical (Reels/Shorts)</button>
+            <button class="toggle-btn" data-format="landscape">16:9 Landscape</button>
+          </div>
+        </div>
+
+        <div class="field-group two-col">
+          <div>
+            <label class="field-label">Seconds per photo: <span id="seconds-value">3.5</span>s</label>
+            <input id="seconds-slider" type="range" min="2" max="6" step="0.5" value="3.5" />
+          </div>
+          <div>
+            <label class="field-label">Transition</label>
+            <div class="toggle-row" id="transition-toggle">
+              <button class="toggle-btn active" data-transition="crossfade">Crossfade</button>
+              <button class="toggle-btn" data-transition="slide">Slide</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Overlay</label>
+          <div class="overlay-fields">
+            <label class="check-row"><input type="checkbox" id="ov-show-name" checked /> Place name <input id="ov-name" type="text" placeholder="Place name" /></label>
+            <label class="check-row">
+              <input type="checkbox" id="ov-show-rating" checked /> Rating &amp; reviews
+              <input id="ov-rating" type="number" min="0" max="5" step="0.1" placeholder="4.7" style="max-width: 90px;" />
+              <input id="ov-review-count" type="number" min="0" step="1" placeholder="1240" style="max-width: 110px;" />
+            </label>
+            <label class="check-row"><input type="checkbox" id="ov-show-category" checked /> Category <input id="ov-category" type="text" placeholder="Category" /></label>
+            <label class="check-row"><input type="checkbox" id="ov-show-address" checked /> Address <input id="ov-address" type="text" placeholder="Address" /></label>
+          </div>
+          <div class="two-col">
+            <div>
+              <label class="field-label">Intro caption (optional)</label>
+              <input id="ov-intro" type="text" placeholder="e.g. Welcome to..." />
+            </div>
+            <div>
+              <label class="field-label">Outro caption (optional)</label>
+              <input id="ov-outro" type="text" placeholder="e.g. Thanks for watching!" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Audio</label>
+          <div class="toggle-row" id="audio-toggle">
+            <button class="toggle-btn active" data-audio="none">No audio</button>
+            <button class="toggle-btn" data-audio="ambient">Ambient tone</button>
+            <button class="toggle-btn" data-audio="upload">Upload music</button>
+            <button class="toggle-btn" data-audio="tts">TTS narration</button>
+          </div>
+          <div id="audio-upload-row" class="audio-sub" hidden>
+            <label class="btn btn-secondary file-btn">
+              Choose audio file
+              <input id="audio-file-input" type="file" accept="audio/mpeg,audio/mp4,audio/wav,.mp3,.m4a,.wav" hidden />
+            </label>
+            <span id="audio-upload-status" class="status-line"></span>
+          </div>
+          <div id="tts-row" class="audio-sub" hidden>
+            <textarea id="tts-script" placeholder="Narration script to synthesize with a free local TTS engine (macOS 'say' or Linux espeak-ng)..." rows="3"></textarea>
+            <div id="tts-status" class="status-line"></div>
+          </div>
+        </div>
+
+        <div class="panel-nav">
+          <button class="btn btn-secondary" data-nav="2">Back</button>
+          <button class="btn btn-primary" id="to-step-4">Next: Render</button>
+        </div>
+      </section>
+
+      <!-- Step 4: Render -->
+      <section class="panel" id="step-4" data-step-panel="4" hidden>
+        <h2>Render your video</h2>
+        <button id="render-btn" class="btn btn-primary btn-lg">Render MP4</button>
+
+        <div id="render-progress" class="render-progress" hidden>
+          <div class="progress-bar"><div class="progress-bar-fill" id="progress-fill"></div></div>
+          <div class="progress-pct" id="progress-pct">0%</div>
+          <div class="stage-log" id="stage-log"></div>
+        </div>
+
+        <div id="render-result" class="render-result" hidden>
+          <video id="result-video" controls playsinline></video>
+          <a id="download-link" class="btn btn-primary" download>Download MP4</a>
+        </div>
+
+        <div class="panel-nav">
+          <button class="btn btn-secondary" data-nav="3">Back</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
