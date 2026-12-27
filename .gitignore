@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+work/
+dist/
+*.mp4
+*.log
+coverage/
+.DS_Store
+test-results/
+playwright-report/
