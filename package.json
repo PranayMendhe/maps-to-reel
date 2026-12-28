@@ -1,20 +1,59 @@
 {
   "name": "maps-to-reel",
-  "version": "1.0.0",
-  "description": "Turn a Google Maps place link into a downloadable MP4 Reel/Short or landscape video. Local-only, free/open-source stack.",
+  "version": "0.1.0",
+  "description": "Turn a Google Maps place link into a downloadable MP4 Reel/Short (9:16) or landscape (16:9) video, as a CLI, a local web app, or a Node/TypeScript library. Local-only, free/open-source stack (no paid APIs required).",
   "type": "module",
-  "private": true,
+  "license": "MIT",
+  "author": "Pranay Mendhe",
+  "keywords": [
+    "google-maps",
+    "video",
+    "reel",
+    "shorts",
+    "ffmpeg",
+    "ken-burns",
+    "cli",
+    "slideshow",
+    "places-api"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PranayMendhe/maps-to-reel.git"
+  },
+  "homepage": "https://github.com/PranayMendhe/maps-to-reel#readme",
+  "bugs": {
+    "url": "https://github.com/PranayMendhe/maps-to-reel/issues"
+  },
   "engines": {
     "node": ">=22"
   },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "maps-to-reel": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    ".env.example"
+  ],
   "scripts": {
     "dev": "node --import tsx/esm src/server/index.ts",
     "typecheck": "tsc --noEmit",
-    "build:server": "tsc -p tsconfig.server.json",
+    "build:lib": "tsc -p tsconfig.build.json",
     "build:client": "node scripts/build-client.mjs",
-    "build": "npm run build:server && npm run build:client",
-    "start": "node dist/server/server/index.js",
-    "test": "vitest run"
+    "build:chmod": "node scripts/chmod-cli.mjs",
+    "build": "npm run build:lib && npm run build:client && npm run build:chmod",
+    "start": "node dist/server/index.js",
+    "test": "vitest run",
+    "prepack": "npm run build"
   },
   "dependencies": {
     "express": "^4.21.2",

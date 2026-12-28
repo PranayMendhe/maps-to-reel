@@ -11,11 +11,13 @@
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
-    "outDir": "dist/server",
+    "outDir": "dist",
     "rootDir": "src",
     "noEmit": false,
-    "declaration": false,
+    "declaration": true,
+    "declarationMap": false,
     "sourceMap": false
   },
-  "include": ["src/server/**/*", "src/shared/**/*"]
+  "include": ["src/index.ts", "src/cli.ts", "src/server/**/*", "src/shared/**/*"],
+  "exclude": ["src/client/**/*"]
 }
