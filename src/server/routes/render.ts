@@ -51,7 +51,7 @@ export function createRenderRouter(deps: AppDeps): Router {
     }
 
     const jobId = deps.jobStore.createJob(request.sessionId);
-    const jobDir = path.join(JOBS_DIR, jobId);
+    const jobDir = path.join(deps.jobsDir ?? JOBS_DIR, jobId);
     await mkdir(jobDir, { recursive: true });
 
     // Fire-and-forget: the client tracks progress via SSE, not this response.

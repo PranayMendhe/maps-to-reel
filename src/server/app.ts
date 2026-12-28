@@ -9,21 +9,26 @@ import { createPlaceRouter } from "./routes/place.js";
 import { createPhotosRouter } from "./routes/photos.js";
 import { createRenderRouter } from "./routes/render.js";
 
-const ALLOWED_ORIGINS = new Set([`http://${HOST}:${PORT}`, `http://localhost:${PORT}`]);
-
 export interface AppDeps {
   sessionStore: SessionStore;
   jobStore: JobStore;
+  /** Overrides for embedding (e.g. the public startServer/createApp library API); default to the env-derived singletons. */
+  host?: string;
+  port?: number;
+  clientDir?: string;
+  jobsDir?: string;
 }
 
 /** Rejects cross-origin state-changing requests; this is a local-only tool with no auth. */
-function originGuard(req: express.Request, res: express.Response, next: express.NextFunction): void {
-  const origin = req.headers.origin;
-  if (origin && !ALLOWED_ORIGINS.has(origin)) {
-    res.status(403).json({ error: "Cross-origin requests are not allowed" });
-    return;
-  }
-  next();
+function originGuard(allowedOrigins: Set<string>) {
+  return (req: express.Request, res: express.Response, next: express.NextFunction): void => {
+    const origin = req.headers.origin;
+    if (origin && !allowedOrigins.has(origin)) {
+      res.status(403).json({ error: "Cross-origin requests are not allowed" });
+      return;
+    }
+    next();
+  };
 }
 
 function extensionToContentType(ext: string): string {
@@ -41,9 +46,14 @@ function extensionToContentType(ext: string): string {
 }
 
 export function createApp(deps: AppDeps): Express {
+  const host = deps.host ?? HOST;
+  const port = deps.port ?? PORT;
+  const clientDir = deps.clientDir ?? CLIENT_DIR;
+  const allowedOrigins = new Set([`http://${host}:${port}`, `http://localhost:${port}`]);
+
   const app = express();
   app.disable("x-powered-by");
-  app.use(originGuard);
+  app.use(originGuard(allowedOrigins));
   app.use(express.json({ limit: "256kb" }));
 
   app.get("/healthz", (_req, res) => res.json({ ok: true }));
@@ -67,9 +77,9 @@ export function createApp(deps: AppDeps): Express {
   app.use("/api", createPhotosRouter(deps));
   app.use("/api/render", createRenderRouter(deps));
 
-  app.use(express.static(CLIENT_DIR));
+  app.use(express.static(clientDir));
   app.get("*", (_req, res) => {
-    res.sendFile(path.join(CLIENT_DIR, "index.html"));
+    res.sendFile(path.join(clientDir, "index.html"));
   });
 
   return app;
