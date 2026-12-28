@@ -47,6 +47,13 @@ const PRESCALE_FACTOR = 1.22;
 // peak RSS bounded regardless of how many photos are in the slideshow.
 const FFMPEG_THREADS = 2;
 
+// Stamps limited range + BT.709 onto the frames reaching the encoder. This
+// only labels pixels (it converts nothing), so it must follow a scale that
+// really produced those values. Needed because FFmpeg 6 omits the H.264 color
+// range when only `-color_range tv` is given; naming the colorspace too makes
+// it write the whole color description, range included.
+const COLOR_TAGS = "setparams=range=tv:colorspace=bt709";
+
 function zoomExpr(motion: Motion, totalFrames: number): string {
   const t = `(on/${Math.max(totalFrames - 1, 1)})`;
   switch (motion) {
@@ -122,7 +129,7 @@ export function buildSegmentRenderArgs(opts: SegmentRenderOptions): string[] {
     // treats a range-only request as a no-op for RGB-sourced (PNG) frames —
     // confirmed by direct testing — and silently leaves the range
     // unspecified for exactly the caption-slide/overlay PNGs this app renders.
-    `setsar=1,scale=out_range=tv:out_color_matrix=bt709,format=yuv420p`;
+    `setsar=1,scale=out_range=tv:out_color_matrix=bt709,format=yuv420p,${COLOR_TAGS}`;
 
   // `-threads` is a PER-INPUT/PER-OUTPUT option in ffmpeg: it resets after
   // each -i, so it must be repeated before every single input (and before
@@ -145,7 +152,7 @@ export function buildSegmentRenderArgs(opts: SegmentRenderOptions): string[] {
       // in resets the "tv" range we just set in kenBurns back to
       // unspecified, so re-tag once more after compositing (out_color_matrix
       // required here too — see the comment on `kenBurns` above).
-      `[0:v]${kenBurns}[kb];[kb][1:v]overlay=0:0:format=auto,scale=out_range=tv:out_color_matrix=bt709,format=yuv420p[vout]`,
+      `[0:v]${kenBurns}[kb];[kb][1:v]overlay=0:0:format=auto,scale=out_range=tv:out_color_matrix=bt709,format=yuv420p,${COLOR_TAGS}[vout]`,
       "-map",
       "[vout]",
     );
@@ -222,7 +229,7 @@ export function buildPairwiseMergeArgs(opts: PairwiseMergeOptions): string[] {
     "-threads", String(threads),
     "-i", opts.nextVideoPath,
     "-filter_complex",
-    `[0:v][1:v]xfade=transition=${transitionName}:duration=${opts.transitionDurationSec.toFixed(3)}:offset=${offset.toFixed(3)}[vout]`,
+    `[0:v][1:v]xfade=transition=${transitionName}:duration=${opts.transitionDurationSec.toFixed(3)}:offset=${offset.toFixed(3)},${COLOR_TAGS}[vout]`,
     "-map", "[vout]",
     "-an",
     "-threads", String(threads),
